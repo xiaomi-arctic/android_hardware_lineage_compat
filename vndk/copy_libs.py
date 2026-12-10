@@ -16,7 +16,11 @@ for vndk_version, libs in {
     "v33": [
         "libbase",
         "libcrypto",
+        "libssl",
+        "libstagefright_bufferqueue_helper",
         "libstagefright_foundation",
+        "libtinyxml2",
+        "libui",
         "libutils",
     ],
     "v34": [
@@ -54,6 +58,40 @@ for vndk_version, libs in {
                                 PATCHELF_PATH,
                                 "--add-needed",
                                 "libprocessgroup_shim.so",
+                                lib_dest,
+                            ]
+                        )
+
+                    if vndk_version == "v33" and lib == "libssl":
+                        subprocess.run(
+                            [
+                                PATCHELF_PATH,
+                                "--replace-needed",
+                                "libcrypto.so",
+                                "libcrypto-v33.so",
+                                lib_dest,
+                            ]
+                        )
+
+                    if vndk_version == "v33" and lib == "libstagefright_bufferqueue_helper":
+                        for needed in ["libui", "libstagefright_foundation"]:
+                            subprocess.run(
+                                [
+                                    PATCHELF_PATH,
+                                    "--replace-needed",
+                                    f"{needed}.so",
+                                    f"{needed}-v33.so",
+                                    lib_dest,
+                                ]
+                            )
+
+                    if vndk_version == "v33" and lib == "libui":
+                        subprocess.run(
+                            [
+                                PATCHELF_PATH,
+                                "--replace-needed",
+                                "libbase.so",
+                                "libbase-v33.so",
                                 lib_dest,
                             ]
                         )
